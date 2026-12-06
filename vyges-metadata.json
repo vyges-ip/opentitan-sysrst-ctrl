@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:48Z",
-  "updated": "2026-04-19T06:12:48Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -70,7 +70,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 1,
+      "width": 109,
       "description": "TileLink host-to-device interface."
     },
     {
@@ -78,24 +78,16 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 1,
+      "width": 66,
       "description": "TileLink device-to-host interface."
     },
     {
       "type": "interrupt",
       "direction": "output",
-      "protocol": "custom",
+      "protocol": "level",
       "port": "intr_event_detected_o",
       "width": 1,
-      "description": "Event interrupt to PLIC, on bus clock."
-    },
-    {
-      "type": "interrupt",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "wkup_req_o",
-      "width": 1,
-      "description": "Wakeup request to power manager, on AON clock."
+      "description": "Common interrupt triggered by combo or keyboard events. (status interrupt)"
     },
     {
       "type": "reset",
@@ -232,6 +224,141 @@
       "port": "cio_z3_wakeup_o",
       "width": 1,
       "description": "Signal to exit from Z4 sleep mode and enter Z3 mode."
+    },
+    {
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: fatal_fault",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "ec_rst_l",
+      "type": "io",
+      "direction": "inout",
+      "description": "ec_rst_l as an inout to/from the open drain IO",
+      "signals": [
+        {
+          "name": "cio_ec_rst_l_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "flash_wp_l",
+      "type": "io",
+      "direction": "inout",
+      "description": "flash_wp_l as an inout to/from the open drain IO",
+      "signals": [
+        {
+          "name": "cio_flash_wp_l_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "bat_disable",
+      "type": "io",
+      "direction": "output",
+      "description": "Battery is disconnected",
+      "signals": [
+        {
+          "name": "cio_bat_disable_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "key0_out",
+      "type": "io",
+      "direction": "output",
+      "description": "Passthrough from key0_in, can be configured to invert",
+      "signals": [
+        {
+          "name": "cio_key0_out_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "key1_out",
+      "type": "io",
+      "direction": "output",
+      "description": "Passthrough from key1_in, can be configured to invert",
+      "signals": [
+        {
+          "name": "cio_key1_out_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "key2_out",
+      "type": "io",
+      "direction": "output",
+      "description": "Passthrough from key2_in, can be configured to invert",
+      "signals": [
+        {
+          "name": "cio_key2_out_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "pwrb_out",
+      "type": "io",
+      "direction": "output",
+      "description": "Passthrough from pwrb_in, can be configured to invert",
+      "signals": [
+        {
+          "name": "cio_pwrb_out_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "z3_wakeup",
+      "type": "io",
+      "direction": "output",
+      "description": "To enter Z3 mode and exit from Z4 sleep mode",
+      "signals": [
+        {
+          "name": "cio_z3_wakeup_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "wkup_req",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "wkup_req_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
     }
   ],
   "parameters": [
@@ -274,14 +401,18 @@
   },
   "dependencies": [
     {
-      "name": "prim_alert_pkg",
-      "type": "library",
-      "description": "Primitive alert package for alert handling."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Ultra-Lite protocol package."
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "lowrisc:virtual_constants:top_pkg",
+      "type": "virtual"
     }
   ],
   "test": {
@@ -2150,5 +2281,30 @@
         }
       ]
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/sysrst_ctrl_reg_pkg.sv",
+        "rtl/sysrst_ctrl_reg_top.sv",
+        "rtl/sysrst_ctrl_pkg.sv",
+        "rtl/sysrst_ctrl_autoblock.sv",
+        "rtl/sysrst_ctrl_comboact.sv",
+        "rtl/sysrst_ctrl_pin.sv",
+        "rtl/sysrst_ctrl_keyintr.sv",
+        "rtl/sysrst_ctrl_detect.sv",
+        "rtl/sysrst_ctrl_combo.sv",
+        "rtl/sysrst_ctrl_ulp.sv",
+        "rtl/sysrst_ctrl_intr.sv",
+        "rtl/sysrst_ctrl.sv"
+      ],
+      "depends": [
+        "lowrisc:virtual_constants:top_pkg",
+        "opentitan-prim",
+        "opentitan-tlul"
+      ]
+    }
+  },
+  "top_module": "sysrst_ctrl"
 }
