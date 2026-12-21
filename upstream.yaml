@@ -3,7 +3,7 @@ upstream:
   type: "monorepo"
   source: https://github.com/lowRISC/opentitan
   path: hw/ip/sysrst_ctrl
-  commit: 67e81a73c255956c045a365db14696b4f5b98141
+  commit: 5048484b4ad968d7bb6802aa596e2ec351e5b9f7
   extracted_at: "2026-03-23T01:57:46Z"
 import:
   data:
